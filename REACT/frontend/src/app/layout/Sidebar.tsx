@@ -1,5 +1,9 @@
+// src/app/layout/Sidebar.tsx
 import { memo, useMemo } from "react";
 import { NavLink } from "react-router-dom";
+import CameraCard from "../CameraCard";
+// Se a rota da câmera exigir login, importe o hook do seu AuthProvider:
+// import { useAuth } from "../providers/AuthProvider";
 
 type SidebarProps = {
   collapsed: boolean;
@@ -11,6 +15,8 @@ function Sidebar({ collapsed, onToggle, mobile = false }: SidebarProps) {
   const year = useMemo(() => new Date().getFullYear(), []);
 
   const isOpen = mobile ? !collapsed : true;
+
+  // const { token } = useAuth();
 
   return (
     <aside
@@ -35,9 +41,7 @@ function Sidebar({ collapsed, onToggle, mobile = false }: SidebarProps) {
             : "translateX(-110%)"
           : undefined,
 
-        boxShadow: mobile
-          ? "0 18px 48px rgba(0,0,0,0.45)"
-          : undefined,
+        boxShadow: mobile ? "0 18px 48px rgba(0,0,0,0.45)" : undefined,
       }}
     >
       {/* =========================
@@ -141,11 +145,7 @@ function Sidebar({ collapsed, onToggle, mobile = false }: SidebarProps) {
         NAVIGATION
       </div>
 
-      <SidebarLink
-        to="/telemetry"
-        label="Dashboard"
-        collapsed={collapsed}
-      />
+      <SidebarLink to="/telemetry" label="Dashboard" collapsed={collapsed} />
 
       {/* =========================
           CAMERA
@@ -176,24 +176,16 @@ function Sidebar({ collapsed, onToggle, mobile = false }: SidebarProps) {
           style={{
             width: collapsed ? 52 : "100%",
             height: collapsed ? 52 : 125,
-            borderRadius: 10,
-            overflow: "hidden",
-            background: "#111827",
-            display: "flex",
-            justifyContent: "center",
-            alignItems: "center",
+            transition: "width 180ms ease, height 180ms ease",
           }}
         >
-          <img
-            src="/camera"
-            alt="Camera Hikvision"
-            style={{
-              width: "100%",
-              height: "100%",
-              objectFit: "cover",
-              display: "block",
-            }}
-          />
+          {/* No mobile, só abre o stream com a sidebar visível (economiza banda) */}
+          {(!mobile || isOpen) && (
+            <CameraCard
+              compact={collapsed}
+              // token={token}
+            />
+          )}
         </div>
       </div>
 
